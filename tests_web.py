@@ -299,7 +299,7 @@ class TestSettings:
         local = next_run.astimezone(web.ZoneInfo("Europe/Prague"))
         assert (local.hour, local.minute) == (2, 30)
 
-    def test_values_set_in_docker_are_locked(self, config, db):
+    def test_values_set_in_docker_are_locked(self, config, db):  # noqa: F811 (fixture)
         config.update(LOOKBACK_DAYS="14", TARGET_CURRENCY="CHF")
         importer.save_web_settings({"LOOKBACK_DAYS": "30"})
         app = web.create_app(root_path=PREFIX, password="", db_connector=lambda: db,
@@ -358,8 +358,31 @@ class TestTranslations:
 class TestCatalogs:
     """Every text in the templates/code is translated and the .mo files are compiled."""
 
+    def test_template_matches_source_texts(self, tmp_path):
+        """messages.pot lists exactly the texts in the code and templates."""
+        import os
+        import subprocess
+        import sys
+
+        from babel.messages.pofile import read_po
+        base = os.path.dirname(os.path.abspath(__file__))
+        fresh = tmp_path / "messages.pot"
+        subprocess.run([sys.executable, "-m", "babel.messages.frontend", "extract",
+                        "-F", "babel.cfg", "--no-location", "-o", str(fresh), "."],
+                       cwd=base, check=True, capture_output=True)
+
+        def ids(path):
+            with open(path, "rb") as f:
+                return {m.id for m in read_po(f) if m.id}
+        expected = ids(fresh)
+        current = ids(os.path.join(base, "translations", "messages.pot"))
+        assert current == expected, (
+            f"new: {sorted(expected - current)}, removed: {sorted(current - expected)} — "
+            "run pybabel extract / update / compile (see README)")
+
     def catalogs(self):
         import glob
+
         from babel.messages.pofile import read_po
         for path in glob.glob("translations/*/LC_MESSAGES/messages.po"):
             with open(path, "rb") as f:

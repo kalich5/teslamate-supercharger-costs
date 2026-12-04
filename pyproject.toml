@@ -1,0 +1,12 @@
+# Tool configuration only — the project is run from source / Docker, not installed.
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, bugbear, import order
+select = ["E", "F", "W", "B", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests.py", "tests_web.py", "tests_integration.py"]

@@ -13,18 +13,18 @@ Configuration is done via environment variables or a .env file.
 See .env.example for all available options.
 """
 
+import argparse
+import json
+import logging
 import os
 import sys
 import time
-import json
-import logging
-import argparse
 import urllib.request
 import xml.etree.ElementTree as ET
 from contextlib import contextmanager
-from urllib.parse import parse_qs, urlencode, urlparse
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlparse
 
 try:
     import psycopg2
@@ -126,6 +126,36 @@ def save_web_settings(settings: dict, path: str | None = None) -> None:
     tmp.replace(path)
 
 
+# Settings — assigned by configure() (declared here so readers and linters see them).
+TESLA_API_MODE = None
+TESLA_EMAIL = None
+TESLA_CACHE_FILE = None
+TESLA_VIN = None
+TESLA_VINS = None
+TESLA_CLIENT_ID = None
+TESLA_CLIENT_SECRET = None
+TESLA_REDIRECT_URI = None
+TESLA_FLEET_REGION = None
+TESLA_FLEET_API_URL = None
+TESLA_FLEET_TOKEN_FILE = None
+FLEET_TOKEN_URL = None
+DB_HOST = None
+DB_PORT = None
+DB_NAME = None
+DB_USER = None
+DB_PASS = None
+DB_TIMEZONE_OVERRIDE = None
+LOOKBACK_DAYS = None
+TIME_TOLERANCE_S = None
+OVERWRITE_EXISTING = None
+LOG_FILE = None
+TESLA_API_TIMEOUT = None
+TARGET_CURRENCY = None
+SCHEDULE_TIME = None
+TIMEZONE = None
+ENV_LOCKED = None
+
+
 def configure(overrides: dict | None = None, environ=None, use_file: bool = True) -> None:
     """
     (Re)load the configuration into the module-level settings below.
@@ -149,7 +179,7 @@ def configure(overrides: dict | None = None, environ=None, use_file: bool = True
         try:
             return int(get(key, default))
         except ValueError:
-            raise ConfigError(f"{key} must be a whole number, got '{get(key)}'")
+            raise ConfigError(f"{key} must be a whole number, got '{get(key)}'") from None
 
     # Which Tesla API to use:
     #   fleet     — official Tesla Fleet API (recommended, needs a developer app)
@@ -170,7 +200,7 @@ def configure(overrides: dict | None = None, environ=None, use_file: bool = True
         try:
             datetime.strptime(schedule, "%H:%M")
         except ValueError:
-            raise ConfigError(f"SCHEDULE_TIME must be HH:MM (or 'off'), got '{schedule}'")
+            raise ConfigError(f"SCHEDULE_TIME must be HH:MM (or 'off'), got '{schedule}'") from None
 
     # "all" / "none" let the web UI override a value set in the environment.
     vin = get("TESLA_VIN", "")
@@ -742,7 +772,8 @@ def _fetch_fleet(cutoff: datetime, lookback_days: int) -> list[dict]:
 
         log.info(f"  VIN {vin}:")
         sessions = _paginate_history(
-            lambda page: client.get("/api/1/dx/charging/history", {**params, "pageNo": page}),
+            lambda page, params=params: client.get("/api/1/dx/charging/history",
+                                                   {**params, "pageNo": page}),
             cutoff,
         )
         for s in sessions:
@@ -792,7 +823,7 @@ def _fetch_ownership(cutoff: datetime, lookback_days: int) -> list[dict]:
             log.info(f"  VIN {vin}:")
             # teslapy returns a JsonDict (already parsed) -- NOT a requests.Response.
             sessions = _paginate_history(
-                lambda page: tesla.get(OWNERSHIP_API_URL, params={
+                lambda page, vin=vin: tesla.get(OWNERSHIP_API_URL, params={
                     "vin":            vin,
                     "deviceLanguage": "en",
                     "deviceCountry":  "US",
@@ -981,7 +1012,7 @@ def _detect_start_date_timezone(cur) -> str:
                 f"If matches are wrong, set TESLAMATE_DB_TIMEZONE in your .env."
             )
         else:
-            log.info(f"  DB timezone: column is timestamp (no tz), DB server tz is UTC — OK")
+            log.info("  DB timezone: column is timestamp (no tz), DB server tz is UTC — OK")
         return "UTC"
 
 
@@ -1263,7 +1294,7 @@ def run(dry_run: bool = False, lookback_days: int | None = None,
     if TARGET_CURRENCY:
         log.info(f"  Currency:  converting all costs -> {TARGET_CURRENCY} (ECB live rates)")
     else:
-        log.info(f"  Currency:  storing in original currency (no conversion)")
+        log.info("  Currency:  storing in original currency (no conversion)")
     if dry_run:
         log.info("  Mode:      DRY-RUN (no writes)")
     log.info("=" * 55)
