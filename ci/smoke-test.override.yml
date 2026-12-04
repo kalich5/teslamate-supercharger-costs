@@ -1,0 +1,4 @@
+services:
+  importer:
+    image: teslamate-supercharger-costs:ci
+    pull_policy: never

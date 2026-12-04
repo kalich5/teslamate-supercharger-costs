@@ -1,0 +1,25 @@
+# Official TeslaMate + PostgreSQL for integration tests (CI and local).
+# Images can be overridden: TESLAMATE_IMAGE=teslamate/teslamate:edge POSTGRES_IMAGE=postgres:17
+name: teslamate
+services:
+  teslamate:
+    image: ${TESLAMATE_IMAGE:-teslamate/teslamate:latest}
+    depends_on: [database]
+    environment:
+      - ENCRYPTION_KEY=ci-encryption-key
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=secret
+      - DATABASE_NAME=teslamate
+      - DATABASE_HOST=database
+      - DISABLE_MQTT=true
+      - HTTP_BINDING_ADDRESS=0.0.0.0
+    ports:
+      - "4000:4000"
+  database:
+    image: ${POSTGRES_IMAGE:-postgres:19-trixie}
+    environment:
+      - POSTGRES_USER=teslamate
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=teslamate
+    ports:
+      - "5432:5432"

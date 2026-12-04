@@ -24,7 +24,9 @@ ENV DATA_DIR=/data \
     PORT=4002
 EXPOSE 4002
 
-HEALTHCHECK --interval=60s --timeout=5s \
+# A reverse proxy such as Traefik routes only to healthy containers, so check
+# often right after start (start-interval) and then every minute.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --start-interval=2s \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}{os.environ[\"ROOT_PATH\"].rstrip(\"/\")}/health')"
 
 # Web UI + nightly scheduler.  One-off CLI run:

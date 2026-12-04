@@ -1,6 +1,6 @@
 # TeslaMate Supercharger Cost Importer
 
-[![Docker Image](https://img.shields.io/badge/docker-ghcr.io-blue?logo=docker)](https://github.com/YOUR_USERNAME/teslamate-supercharger-costs/pkgs/container/teslamate-supercharger-costs)
+[![CI](https://github.com/kalich5/teslamate-supercharger-costs/actions/workflows/ci.yml/badge.svg)](https://github.com/kalich5/teslamate-supercharger-costs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue?logo=python)](https://www.python.org)
 
@@ -453,6 +453,10 @@ WHERE ABS((cp.cost / cp.charge_energy_added) - stats.avg_price) > 2 * stats.std_
 ├── templates/, static/       # Web pages and bundled Bulma CSS
 ├── translations/             # gettext translations (cs), babel.cfg for extraction
 ├── tests.py, tests_web.py    # pytest tests (no network or database needed)
+├── tests_integration.py      # tests against a real TeslaMate database
+├── ci/                       # TeslaMate for tests, smoke test of the Docker image
+├── .github/                  # GitHub Actions (CI) and Dependabot
+├── pyproject.toml            # ruff / pytest settings, requirements-dev.txt for tests
 ├── Dockerfile                # Container image definition
 ├── docker-compose.yml        # Compose file for standalone deployment
 ├── requirements.txt          # Python dependencies
@@ -461,6 +465,43 @@ WHERE ABS((cp.cost / cp.charge_energy_added) - stats.avg_price) > 2 * stats.std_
 ├── LICENSE                   # MIT
 ├── CONTRIBUTING.md
 └── README.md
+```
+
+---
+
+## Tests
+
+| | What | Where |
+|---|---|---|
+| Unit and web tests | Configuration, Tesla API handling, cost extraction, matching (with a simulated database), web pages, login, translations (complete, compiled, `messages.pot` up to date) | `tests.py`, `tests_web.py` |
+| Integration tests | Against a real TeslaMate database: the tables and columns this tool uses, matching Tesla sessions by time and car (two cars at the same Supercharger), skipping costs already set, dry run, the Charges page and editing a cost | `tests_integration.py` |
+| Smoke test | The Docker image next to TeslaMate: login, pages, and a full import of a saved Tesla API response (`--input`) into a TeslaMate charge — no Tesla account needed | `ci/smoke-test.sh` |
+| Lint | `ruff` | `pyproject.toml` |
+
+GitHub Actions runs all of them on every push and pull request — with Python 3.12 and 3.13, against TeslaMate `latest` with PostgreSQL 19 and 17 (and `edge` for information), and builds the image for amd64 and arm64 (e.g. Raspberry Pi). It also runs every Monday, so a change in TeslaMate is noticed early. Dependabot keeps dependencies up to date.
+
+Run the unit tests and lint locally:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+```bash
+ruff check . && pytest
+```
+
+Integration tests need TeslaMate — start it with the CI setup, then run them:
+
+```bash
+docker compose -f ci/teslamate.yml up -d && ci/wait-for-teslamate.sh
+```
+
+```bash
+TESLAMATE_INTEGRATION=1 TESLAMATE_DB_HOST=localhost TESLAMATE_DB_PASS=secret pytest tests_integration.py
+```
+
+```bash
+docker compose -f ci/teslamate.yml down -v
 ```
 
 ---
