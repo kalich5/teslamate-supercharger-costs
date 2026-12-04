@@ -6,6 +6,6 @@ tzdata>=2024.1
 flask>=3.0
 flask-babel>=4.0
 waitress>=3.0
-cryptography>=42.0
+cryptography>=50.0.2
 # Only needed for the legacy TESLA_API_MODE=ownership
 teslapy>=2.9.0
