@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="teslamate-supercharger-costs" \
       org.opencontainers.image.description="Imports real Supercharger costs from the Tesla Fleet API into TeslaMate" \
