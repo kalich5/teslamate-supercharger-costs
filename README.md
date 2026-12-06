@@ -39,7 +39,7 @@ Tesla Fleet API  ──►  importer (every night)  ──►  TeslaMate Postgre
 - ✅ Links to Tesla's PDF invoices
 - ✅ Safe by default — skips sessions that already have a cost; preview before writing
 - ✅ Multiple vehicles — imports all cars on the account, each session matched to the TeslaMate car with the same VIN
-- ✅ Official Tesla Fleet API — one nightly run costs ~1–2 API requests per car, far below Tesla's monthly free credit
+- ✅ Official Tesla Fleet API — one nightly run costs a few API requests per car, far below Tesla's monthly free credit
 
 ---
 
@@ -141,16 +141,18 @@ so keep the `/data` volume persistent).
 **What does it cost?**
 
 The Fleet API is pay-per-use, but Tesla gives every developer account a monthly credit.
-A nightly import makes one `/vehicles` request plus one charging-history request per car
-(25 sessions per page, filtered server-side to *Days back*) — roughly 30–90 requests per month,
-a few cents at most, well within the free credit. Check the current rates under *Billing and limits*
+A nightly import makes one `/vehicles` request plus one charging-history request per 25 sessions
+per car. With the default *Days back* of `9999` the whole history is read every night — e.g. 200
+Supercharger sessions are 8 requests per night, about 270 per month. If you want to keep it to one
+request per car, set *Days back* to e.g. `30` in **Settings** after the first import. Either way it
+is a few cents at most, well within the free credit. Check the current rates under *Billing and limits*
 in the [Fleet API docs](https://developer.tesla.com/docs/fleet-api/billing-and-limits).
 
 ### 4 — First import
 
-On the **Overview** page set *Days back* to e.g. `3650` for your whole history, click **Preview**, check the
-list and click **Save these costs**. From then on the importer runs every night (default 03:00) and looks
-7 days back, which also catches idle fees Tesla adds later.
+On the **Overview** page click **Preview** (by default it covers your whole history), check the
+list and click **Save these costs**. From then on the importer runs every night (default 03:00) with the
+same *Days back*, which also catches idle fees Tesla adds later. You can change *Days back* in **Settings**.
 
 <details>
 <summary>Without the web UI (command line / cron)</summary>
@@ -274,7 +276,7 @@ commented out, so they start out editable in the web UI.
 | `TESLAMATE_DB_USER` | | `teslamate` | Database user |
 | `SCHEDULE_TIME` 🖥 | | `03:00` | Nightly import time (local, `HH:MM`); `off` disables it |
 | `TIMEZONE` 🖥 | | `TZ` or `UTC` | Time zone of `SCHEDULE_TIME` and of times shown in the web UI |
-| `LOOKBACK_DAYS` 🖥 | | `7` | Days of history to fetch per run (e.g. `3650` once for a backfill) |
+| `LOOKBACK_DAYS` 🖥 | | `9999` | Days of history to fetch per run; `9999` = the whole history. A lower value (e.g. `30`) means fewer API requests |
 | `TIME_TOLERANCE_S` 🖥 | | `120` | Max seconds difference for start-time matching |
 | `TARGET_CURRENCY` 🖥 | | *(none)* | Convert all costs to this currency (ECB rates) |
 | `OVERWRITE_EXISTING` | | `false` | Set `true` to overwrite already-set costs |
@@ -305,11 +307,12 @@ Run it in the container with `docker compose run --rm importer python importer.p
 
 ## Historical backfill
 
-To import all past sessions once, enter `3650` as *Days back* on the Overview page, click **Preview**
-and then **Save these costs** — or on the command line:
+With the default *Days back* of `9999` every run already covers your whole history. If you lowered it,
+enter `9999` as *Days back* on the Overview page for a one-off run, click **Preview** and then
+**Save these costs** — or on the command line:
 
 ```bash
-docker compose run --rm importer python importer.py --lookback 3650
+docker compose run --rm importer python importer.py --lookback 9999
 ```
 
 How far back Tesla returns the charging history is up to Tesla; check the preview.
@@ -318,8 +321,8 @@ To **re-import costs that are already set** (e.g. to convert all of them to a ne
 run once with overwriting enabled:
 
 ```bash
-docker compose run --rm -e OVERWRITE_EXISTING=true importer python importer.py --lookback 3650 --dry-run
-docker compose run --rm -e OVERWRITE_EXISTING=true importer python importer.py --lookback 3650
+docker compose run --rm -e OVERWRITE_EXISTING=true importer python importer.py --lookback 9999 --dry-run
+docker compose run --rm -e OVERWRITE_EXISTING=true importer python importer.py --lookback 9999
 ```
 
 Single costs can also be corrected by hand on the **Charges** page.
@@ -358,8 +361,8 @@ Version 2 switches to the official Fleet API and runs as a web service:
 4. **Remove your cron job** — the import now runs every night by itself. If you want to keep cron,
    change the command to `docker compose run --rm importer python importer.py` (without
    `python importer.py` it would start a second web server) and turn the built-in schedule off.
-5. `LOOKBACK_DAYS` now defaults to `7`. If you set it in `.env`, it stays as it is and is shown
-   read-only in the web UI.
+5. `LOOKBACK_DAYS` can now also be changed in **Settings**. If you set it in `.env`, it stays as it is
+   and is shown read-only in the web UI — remove it from `.env` to edit it on the web.
 
 ---
 

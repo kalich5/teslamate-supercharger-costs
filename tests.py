@@ -156,7 +156,7 @@ class TestConfigure:
         assert importer.ENV_LOCKED == {"LOOKBACK_DAYS", "SCHEDULE_TIME"}
 
     def test_defaults(self):
-        assert importer.LOOKBACK_DAYS == 7 and importer.SCHEDULE_TIME == "03:00" \
+        assert importer.LOOKBACK_DAYS == 9999 and importer.SCHEDULE_TIME == "03:00" \
             and importer.TESLA_VINS == [] and importer.TARGET_CURRENCY == ""
 
     @pytest.mark.parametrize("key,value", [("LOOKBACK_DAYS", "abc"), ("SCHEDULE_TIME", "25:99"),

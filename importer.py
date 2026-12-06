@@ -201,7 +201,7 @@ def configure(overrides: dict | None = None, environ=None, use_file: bool = True
         "DB_USER":                get("TESLAMATE_DB_USER", "teslamate"),
         "DB_PASS":                get("TESLAMATE_DB_PASS"),
         "DB_TIMEZONE_OVERRIDE":   get("TESLAMATE_DB_TIMEZONE", ""),
-        "LOOKBACK_DAYS":          integer("LOOKBACK_DAYS", "7"),
+        "LOOKBACK_DAYS":          integer("LOOKBACK_DAYS", "9999"),
         "TIME_TOLERANCE_S":       integer("TIME_TOLERANCE_S", "120"),
         "OVERWRITE_EXISTING":     get("OVERWRITE_EXISTING", "false").lower() == "true",
         "LOG_FILE":               get("LOG_FILE", "/logs/importer.log"),
