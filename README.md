@@ -342,14 +342,8 @@ This importer can automatically convert all charging costs into a single target 
 
 - Uses European Central Bank (ECB)
 - No API key required
-- Uses **historical rates based on charging date**
-- Cached for performance with fallback to latest rates
-
-Example:
-
-```
-228.47 CZK → 9.12 CHF (rate from 2026-04-09)
-```
+- Fetches the latest daily rates once per import.
+- Skips sessions that need a missing rate and reports the currency pair in the results. Sessions already in the target currency still import.
 
 ---
 
