@@ -1,0 +1,647 @@
+# German translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-27 22:02+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(url)s is not reachable: %(error)s"
+msgstr "%(url)s ist nicht erreichbar: %(error)s"
+
+#, python-format
+msgid "%(url)s returned HTTP %(status)s."
+msgstr "%(url)s hat HTTP %(status)s zurückgegeben."
+
+#, python-format
+msgid "%(url)s serves a different key than the one generated here."
+msgstr "%(url)s liefert einen anderen Schlüssel als den hier erzeugten."
+
+#, python-format
+msgid "'%(value)s' is not a valid cost."
+msgstr "„%(value)s“ ist kein gültiger Kostenbetrag."
+
+msgid "1. Open the Tesla login, sign in and approve access."
+msgstr "1. Öffne die Tesla-Anmeldung, melde dich an und erlaube den Zugriff."
+
+#, python-format
+msgid ""
+"2. Tesla then redirects to %(uri)s — the page may not load, that is fine."
+" Copy the full address from the browser and paste it here:"
+msgstr ""
+"2. Tesla leitet dich zu %(uri)s weiter. Falls die Seite nicht lädt, ist "
+"das in Ordnung. Kopiere die vollständige Adresse aus dem Browser und füge"
+" sie hier ein:"
+
+msgid "A run is in progress, try again in a moment."
+msgstr "Ein Import läuft bereits. Versuche es gleich noch einmal."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All Supercharger charges have a cost."
+msgstr "Für alle Supercharger-Ladevorgänge sind Kosten hinterlegt."
+
+msgid "Allowed Redirect URI"
+msgstr "Zulässige Weiterleitungs-URI (Allowed Redirect URI)"
+
+msgid "Already had a cost"
+msgstr "Kosten bereits vorhanden"
+
+#, python-format
+msgid "Already had a cost: %(n)s"
+msgstr "Kosten bereits vorhanden: %(n)s"
+
+msgid "Already published a key yourself? Then skip this step."
+msgstr ""
+"Du hast schon einen Schlüssel veröffentlicht? Dann überspringe diesen "
+"Schritt."
+
+msgid "Another run is in progress, try again in a moment."
+msgstr "Ein anderer Import läuft bereits. Versuche es gleich noch einmal."
+
+#, python-format
+msgid "App registered for %(domain)s."
+msgstr "App für %(domain)s registriert."
+
+msgid "Automatic import every night at"
+msgstr "Automatischer Import jede Nacht um"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "By default the language of your browser is used, as in TeslaMate."
+msgstr ""
+"Wie bei TeslaMate wird standardmäßig die Sprache deines Browsers "
+"verwendet."
+
+#, python-format
+msgid "Cannot connect to the TeslaMate database: %(error)s"
+msgstr "Verbindung zur TeslaMate-Datenbank fehlgeschlagen: %(error)s"
+
+#, python-format
+msgid "Cannot read charges from the TeslaMate database: %(error)s"
+msgstr ""
+"Ladevorgänge konnten nicht aus der TeslaMate-Datenbank gelesen werden: "
+"%(error)s"
+
+#, python-format
+msgid "Cannot read the TeslaMate database: %(error)s"
+msgstr "TeslaMate-Datenbank konnte nicht gelesen werden: %(error)s"
+
+msgid "Car"
+msgstr "Fahrzeug"
+
+msgid "Charges"
+msgstr "Ladevorgänge"
+
+msgid "Client ID"
+msgstr "Client-ID"
+
+msgid "Client secret"
+msgstr "Client-Secret"
+
+msgid ""
+"Comma-separated. Empty = all cars on the Tesla account; each charge is "
+"matched to the TeslaMate car with the same VIN."
+msgstr ""
+"Durch Kommas getrennt. Leer = alle Fahrzeuge im Tesla-Konto. Jeder "
+"Ladevorgang wird dem TeslaMate-Fahrzeug mit derselben FIN zugeordnet."
+
+msgid "Complete step 1 first."
+msgstr "Schließe zuerst Schritt 1 ab."
+
+msgid "Connected (Fleet API)"
+msgstr "Verbunden (Fleet API)"
+
+msgid "Cost"
+msgstr "Kosten"
+
+msgid "Cost in TeslaMate"
+msgstr "Kosten in TeslaMate"
+
+#, python-format
+msgid "Cost of charge #%(id)s removed."
+msgstr "Kosten für Ladevorgang Nr. %(id)s entfernt."
+
+#, python-format
+msgid "Cost of charge #%(id)s saved."
+msgstr "Kosten für Ladevorgang Nr. %(id)s gespeichert."
+
+msgid ""
+"Costs are converted to this currency using the ECB rate. Empty = keep the"
+" currency of the invoice."
+msgstr ""
+"Die Kosten werden zum EZB-Kurs in diese Währung umgerechnet. Leer = "
+"Rechnungswährung beibehalten."
+
+#, python-format
+msgid ""
+"Create an app at %(link)s with the scopes “Vehicle Information” and "
+"“Vehicle Charging Management”, and set a low billing limit."
+msgstr ""
+"Erstelle unter %(link)s eine App mit den Berechtigungen „Vehicle "
+"Information“ und „Vehicle Charging Management“ und setze ein niedriges "
+"Ausgabenlimit."
+
+msgid "Currency in TeslaMate"
+msgstr "Währung in TeslaMate"
+
+msgid "Days back"
+msgstr "Tage rückwirkend"
+
+msgid "Days must be a whole number."
+msgstr "Die Anzahl der Tage muss eine ganze Zahl sein."
+
+msgid "Days must be between 1 and 9999."
+msgstr "Die Anzahl der Tage muss zwischen 1 und 9999 liegen."
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Developer app"
+msgstr "Entwickler-App"
+
+msgid "Done"
+msgstr "Erledigt"
+
+msgid "Download public key"
+msgstr "Öffentlichen Schlüssel herunterladen"
+
+msgid "EU = Europe, Middle East, Africa; NA = North America and Asia-Pacific."
+msgstr "EU = Europa, Naher Osten, Afrika; NA = Nordamerika und Asien-Pazifik."
+
+msgid ""
+"Empty = no automatic import. Costs do not need to be there right after "
+"charging, so once a night is enough."
+msgstr ""
+"Leer = kein automatischer Import. Da die Kosten nicht sofort nach dem "
+"Laden vorliegen müssen, reicht ein nächtlicher Import."
+
+msgid "Enter a domain such as your-name.github.io."
+msgstr "Gib eine Domain wie dein-name.github.io ein."
+
+msgid "Error"
+msgstr "Fehler"
+
+#, python-format
+msgid "Errors: %(n)s"
+msgstr "Fehler: %(n)s"
+
+#, python-format
+msgid "Every night at %(time)s, last %(days)s days"
+msgstr "Jede Nacht um %(time)s, letzte %(days)s Tage"
+
+msgid ""
+"Fetches the Supercharger sessions from Tesla and writes their real cost "
+"to the matching TeslaMate charge. Charges that already have a cost are "
+"skipped."
+msgstr ""
+"Ruft die Supercharger-Ladevorgänge von Tesla ab und trägt die "
+"tatsächlichen Kosten beim passenden Ladevorgang in TeslaMate ein. "
+"Ladevorgänge mit bereits erfassten Kosten werden übersprungen."
+
+msgid "Finish login"
+msgstr "Anmeldung abschließen"
+
+msgid "Fleet API region"
+msgstr "Region der Fleet API"
+
+msgid "Free"
+msgstr "Kostenlos"
+
+#, python-format
+msgid "Free: %(n)s"
+msgstr "Kostenlos: %(n)s"
+
+msgid "Generate key pair"
+msgstr "Schlüsselpaar erzeugen"
+
+msgid ""
+"How far back each automatic import looks. 7 days catches late idle fees "
+"and missed nights with a single request per car."
+msgstr ""
+"Zeitraum für den automatischen Import. Mit 7 Tagen erfasst du auch "
+"verspätete Blockiergebühren und verpasste Nächte mit einer einzigen "
+"Anfrage pro Fahrzeug."
+
+msgid "Import and save"
+msgstr "Importieren und speichern"
+
+msgid "Import finished"
+msgstr "Import abgeschlossen"
+
+msgid "Import now"
+msgstr "Jetzt importieren"
+
+msgid "Imported"
+msgstr "Importiert"
+
+msgid "In TeslaMate"
+msgstr "In TeslaMate"
+
+#, python-format
+msgid "Invalid VIN: %(vins)s"
+msgstr "Ungültige FIN: %(vins)s"
+
+#, python-format
+msgid "Invalid configuration: %(error)s"
+msgstr "Ungültige Konfiguration: %(error)s"
+
+msgid "Invalid or expired form token — reload the page and try again."
+msgstr ""
+"Ungültiges oder abgelaufenes Formular-Token. Lade die Seite neu und "
+"versuche es erneut."
+
+#, python-format
+msgid ""
+"Is this server public on your domain? Then it already serves the key at "
+"%(url)s."
+msgstr ""
+"Ist dieser Server unter deiner Domain öffentlich erreichbar? Dann stellt "
+"er den Schlüssel bereits unter %(url)s bereit."
+
+#, python-format
+msgid "Key fingerprint: %(fp)s"
+msgstr "Fingerabdruck des Schlüssels: %(fp)s"
+
+msgid "Key pair generated."
+msgstr "Schlüsselpaar erzeugt."
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid ""
+"Last 200 charges at Tesla Superchargers (detected from TeslaMate’s "
+"charging data). You can enter or correct a cost by hand; an empty field "
+"removes it."
+msgstr ""
+"Die letzten 200 Ladevorgänge an Tesla Superchargern laut TeslaMate-"
+"Ladedaten. Du kannst Kosten manuell eintragen oder korrigieren. Ein "
+"leeres Feld entfernt den Betrag."
+
+msgid "Last import"
+msgstr "Letzter Import"
+
+msgid "Legacy ownership API"
+msgstr "Alte Owner API"
+
+msgid "Load vehicles"
+msgstr "Fahrzeuge laden"
+
+msgid "Location"
+msgstr "Standort"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "Log in with Tesla"
+msgstr "Mit Tesla anmelden"
+
+msgid "Log in with your Tesla account"
+msgstr "Mit deinem Tesla-Konto anmelden"
+
+msgid "Log out"
+msgstr "Abmelden"
+
+msgid "Logged in to Tesla. The token is renewed automatically."
+msgstr "Bei Tesla angemeldet. Das Token wird automatisch erneuert."
+
+#, python-format
+msgid "Logged in. Token renewed: %(time)s"
+msgstr "Angemeldet. Token erneuert um %(time)s"
+
+msgid "Login required"
+msgstr "Anmeldung erforderlich"
+
+msgid "Manage"
+msgstr "Verwalten"
+
+msgid "Matching tolerance (seconds)"
+msgstr "Zeitliche Toleranz (Sekunden)"
+
+msgid "Maximum difference between the start time at Tesla and in TeslaMate."
+msgstr "Maximale Abweichung zwischen den Startzeiten bei Tesla und in TeslaMate."
+
+msgid "Next automatic import"
+msgstr "Nächster automatischer Import"
+
+msgid "No Supercharger charges found."
+msgstr "Keine Supercharger-Ladevorgänge gefunden."
+
+msgid "No import has run yet."
+msgstr "Bisher kein Import."
+
+#, python-format
+msgid ""
+"No password set — anyone who can reach this page can change your settings"
+" and charging costs. Set %(var)s."
+msgstr ""
+"Kein Passwort gesetzt. Alle, die diese Seite erreichen, können deine "
+"Einstellungen und Ladekosten ändern. Setze %(var)s."
+
+msgid "No vehicles on this account."
+msgstr "Keine Fahrzeuge in diesem Konto."
+
+msgid "Not configured"
+msgstr "Nicht konfiguriert"
+
+msgid "Not found in TeslaMate"
+msgstr "In TeslaMate nicht gefunden"
+
+#, python-format
+msgid "Not found: %(n)s"
+msgstr "Nicht gefunden: %(n)s"
+
+msgid "Not logged in"
+msgstr "Nicht angemeldet"
+
+msgid "Not run yet"
+msgstr "Noch nicht ausgeführt"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid ""
+"One request to Tesla per car and 25 sessions. For the first import of "
+"your whole history enter e.g. 3650."
+msgstr ""
+"Eine Anfrage an Tesla pro Fahrzeug und 25 Ladevorgänge. Gib für den "
+"ersten Import deines gesamten Verlaufs z. B. 3650 ein."
+
+msgid ""
+"Otherwise download the key and publish it, e.g. on GitHub Pages (add an "
+"empty .nojekyll file so the .well-known folder is served)."
+msgstr ""
+"Lade andernfalls den Schlüssel herunter und veröffentliche ihn z. B. über"
+" GitHub Pages. Füge eine leere Datei namens .nojekyll hinzu, damit der "
+"Ordner .well-known bereitgestellt wird."
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Overwrite existing costs"
+msgstr "Vorhandene Kosten überschreiben"
+
+msgid "Per kWh"
+msgstr "Pro kWh"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Public key"
+msgstr "Öffentlicher Schlüssel"
+
+#, python-format
+msgid "Public key found at %(url)s."
+msgstr "Öffentlicher Schlüssel unter %(url)s gefunden."
+
+msgid "Region"
+msgstr "Region"
+
+msgid "Register"
+msgstr "Registrieren"
+
+msgid "Register the app in your region"
+msgstr "App in deiner Region registrieren"
+
+#, python-format
+msgid "Registered for %(domain)s (%(region)s) on %(date)s."
+msgstr "Am %(date)s für %(domain)s (%(region)s) registriert."
+
+msgid "Remove the Tesla login? Imports stop until you log in again."
+msgstr ""
+"Tesla-Anmeldung entfernen? Bis zur erneuten Anmeldung werden keine "
+"Importe ausgeführt."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save these costs"
+msgstr "Diese Kosten speichern"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+#, python-format
+msgid "Saved: %(n)s"
+msgstr "Gespeichert: %(n)s"
+
+#, python-format
+msgid "See .env.example (%(vars)s, …)."
+msgstr "Siehe .env.example (%(vars)s, …)."
+
+#, python-format
+msgid "Sessions from Tesla: %(n)s"
+msgstr "Ladevorgänge von Tesla: %(n)s"
+
+msgid "Set in Docker (docker-compose.yml / .env) — change it there."
+msgstr "In Docker festgelegt (docker-compose.yml / .env). Ändere den Wert dort."
+
+msgid "Set in the environment"
+msgstr "In der Umgebung festgelegt"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Start"
+msgstr "Beginn"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Supercharger"
+msgstr "Supercharger"
+
+msgid "Supercharger charges in TeslaMate"
+msgstr "Supercharger-Ladevorgänge in TeslaMate"
+
+msgid "Supercharger charges without cost"
+msgstr "Supercharger-Ladevorgänge ohne Kostenangabe"
+
+msgid "Supercharger costs"
+msgstr "Supercharger-Kosten"
+
+msgid ""
+"Supercharger costs come from the official Tesla Fleet API. The setup is "
+"done once; afterwards the login is renewed automatically. A nightly "
+"import costs about one request per car, well within the free monthly "
+"credit Tesla gives every developer account."
+msgstr ""
+"Die Supercharger-Kosten stammen aus der offiziellen Tesla Fleet API. Nach"
+" der einmaligen Einrichtung wird die Anmeldung automatisch erneuert. Der "
+"nächtliche Import benötigt etwa eine Anfrage pro Fahrzeug und bleibt "
+"damit deutlich unter dem monatlichen Gratisguthaben, das Tesla jedem "
+"Entwicklerkonto gewährt."
+
+msgid "Tesla API"
+msgstr "Tesla API"
+
+msgid "Tesla account"
+msgstr "Tesla-Konto"
+
+msgid "Tesla invoice"
+msgstr "Tesla-Rechnung"
+
+msgid "Tesla login removed."
+msgstr "Tesla-Anmeldung entfernt."
+
+msgid "Tesla no longer seems to support it. Switch to the Fleet API."
+msgstr "Tesla unterstützt diese API offenbar nicht mehr. Wechsle zur Fleet API."
+
+msgid ""
+"Tesla requires every app to publish a public key on its domain (the "
+"Allowed Origin of the app):"
+msgstr ""
+"Tesla verlangt, dass jede App einen öffentlichen Schlüssel auf ihrer "
+"Domain veröffentlicht (Allowed Origin der App):"
+
+msgid "TeslaMate charge"
+msgstr "TeslaMate-Ladevorgang"
+
+msgid "TeslaMate database"
+msgstr "TeslaMate-Datenbank"
+
+#, python-format
+msgid ""
+"The importer uses the legacy ownership API, which Tesla no longer seems "
+"to support. To use the official Fleet API, create a developer app (step "
+"1) and set %(vars)s."
+msgstr ""
+"Der Import verwendet die alte Owner API, die Tesla offenbar nicht mehr "
+"unterstützt. Erstelle für die offizielle Fleet API eine Entwickler-App "
+"(Schritt 1) und setze %(vars)s."
+
+msgid ""
+"The web UI manages the Tesla Fleet API login. Set TESLA_CLIENT_ID "
+"(TESLA_API_MODE=fleet)."
+msgstr ""
+"Die Weboberfläche verwaltet die Anmeldung bei der Tesla Fleet API. Setze "
+"TESLA_CLIENT_ID (TESLA_API_MODE=fleet)."
+
+msgid "Time zone"
+msgstr "Zeitzone"
+
+#, python-format
+msgid ""
+"Tip: if this page is reachable from your browser, add %(url)s as Allowed "
+"Redirect URI and set it as TESLA_REDIRECT_URI — the login then finishes "
+"by itself, without copying the URL."
+msgstr ""
+"Tipp: Wenn dein Browser diese Seite erreicht, füge %(url)s als Allowed "
+"Redirect URI hinzu und setze TESLA_REDIRECT_URI auf diesen Wert. Die "
+"Anmeldung wird dann automatisch abgeschlossen und du musst die URL nicht "
+"kopieren."
+
+msgid "To do"
+msgstr "Offen"
+
+#, python-format
+msgid "Unexpected error: %(error)s"
+msgstr "Unerwarteter Fehler: %(error)s"
+
+#, python-format
+msgid "Unknown timezone '%(tz)s'."
+msgstr "Unbekannte Zeitzone „%(tz)s“."
+
+msgid "Vehicles (VIN)"
+msgstr "Fahrzeuge (FIN)"
+
+msgid "Vehicles loaded from Tesla."
+msgstr "Fahrzeuge von Tesla geladen."
+
+msgid "Web App"
+msgstr "Web-App"
+
+msgid "Will be saved"
+msgstr "Wird gespeichert"
+
+#, python-format
+msgid "Will be saved: %(n)s"
+msgstr "Wird gespeichert: %(n)s"
+
+msgid "Without cost"
+msgstr "Ohne Kostenangabe"
+
+msgid "Write costs to TeslaMate now?"
+msgstr "Kosten jetzt in TeslaMate eintragen?"
+
+msgid "You can also paste an existing Fleet API refresh token."
+msgstr "Du kannst auch ein vorhandenes Refresh-Token der Fleet API einfügen."
+
+msgid ""
+"You can set each of these either here or in Docker (environment in "
+"docker-compose.yml or .env). A value set in Docker takes precedence and "
+"is shown here read-only. Settings saved here also apply to imports "
+"started from the command line."
+msgstr ""
+"Du kannst jeden Wert hier oder in Docker festlegen (Umgebungsvariablen in"
+" docker-compose.yml oder .env). Werte aus Docker haben Vorrang und sind "
+"hier schreibgeschützt. Hier gespeicherte Einstellungen gelten auch für "
+"Importe über die Kommandozeile."
+
+msgid "all vehicles"
+msgstr "alle Fahrzeuge"
+
+msgid "default"
+msgstr "Standard"
+
+#, python-format
+msgid "incl. idle fee %(fee)s"
+msgstr "inkl. Blockiergebühr %(fee)s"
+
+#, python-format
+msgid "last %(days)s days"
+msgstr "letzte %(days)s Tage"
+
+msgid "missing"
+msgstr "fehlt"
+
+msgid "no"
+msgstr "nein"
+
+msgid "not set"
+msgstr "nicht gesetzt"
+
+msgid "set"
+msgstr "gesetzt"
+
+msgid "web"
+msgstr "Web"
+
+msgid "yes"
+msgstr "ja"
+
+msgid "your-domain"
+msgstr "deine-domain"
+
+#, python-format
+msgid ""
+"“Not found” means TeslaMate has no charge starting within %(s)s s of the "
+"Tesla session (e.g. TeslaMate was offline). Increase the tolerance in "
+"Settings, or enter the cost by hand under Charges."
+msgstr ""
+"„Nicht gefunden“ bedeutet, dass in TeslaMate kein Ladevorgang innerhalb "
+"von ±%(s)s s um den Startzeitpunkt bei Tesla begonnen hat (z. B. weil "
+"TeslaMate offline war). Erhöhe die Toleranz in den Einstellungen oder "
+"trage die Kosten unter „Ladevorgänge“ manuell ein."
+

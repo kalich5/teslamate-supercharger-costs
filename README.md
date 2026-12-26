@@ -24,7 +24,7 @@ Tesla API  ──►  importer.py  ──►  TeslaMate PostgreSQL
 ## Features
 
 - ✅ Real costs from Tesla — not estimates
-- ✅ **Web interface** — overview, Tesla login, import preview, Supercharger charges, settings (English / Czech)
+- ✅ **Web interface** — overview, Tesla login, import preview, Supercharger charges, settings (English / Czech / German)
 - ✅ Nightly import built in — no cron needed
 - ✅ Handles multiple currencies (CZK, EUR, CHF, USD, …)
 - ✅ Includes idle / congestion fees when charged
@@ -451,7 +451,7 @@ WHERE ABS((cp.cost / cp.charge_energy_added) - stats.avg_price) > 2 * stats.std_
 ├── web.py                    # Web interface + nightly scheduler (container default)
 ├── i18n.py                   # Language selection (like TeslaMate)
 ├── templates/, static/       # Web pages and bundled Bulma CSS
-├── translations/             # gettext translations (cs), babel.cfg for extraction
+├── translations/             # gettext translations (cs, de), babel.cfg for extraction
 ├── tests.py, tests_web.py    # pytest tests (no network or database needed)
 ├── tests_integration.py      # tests against a real TeslaMate database
 ├── ci/                       # TeslaMate for tests, smoke test of the Docker image
@@ -517,7 +517,7 @@ docker compose -f ci/teslamate.yml down -v
 
 ## Translations
 
-The web interface is available in English and Czech and picks the language like TeslaMate: your choice
+The web interface is available in English, Czech and German and picks the language like TeslaMate: your choice
 under **Settings → Language**, otherwise your browser's language, otherwise English.
 
 To add a language (e.g. German) or update one after changing texts:
