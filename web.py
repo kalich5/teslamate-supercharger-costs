@@ -16,6 +16,7 @@ Environment (besides everything importer.py reads):
 import hashlib
 import hmac
 import logging
+import math
 import os
 import re
 import secrets
@@ -421,10 +422,12 @@ def create_app(root_path=None, password=None, user=None, start_scheduler=False,
 
     @bp.route("/charges/<int:charge_id>/cost", methods=["POST"])
     def set_cost(charge_id):
-        raw = (request.form.get("cost") or "").strip().replace(",", ".")
+        if "cost" not in request.form:
+            abort(400)
+        raw = request.form["cost"].strip().replace(",", ".")
         try:
             cost = float(raw) if raw else None
-            if cost is not None and cost < 0:
+            if cost is not None and (not math.isfinite(cost) or cost < 0):
                 raise ValueError
         except ValueError:
             flash(_("'%(value)s' is not a valid cost.", value=raw), "danger")

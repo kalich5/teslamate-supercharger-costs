@@ -208,10 +208,18 @@ class TestCharges:
         client.post(PREFIX + "/charges/10/cost", headers=AUTH, data={"csrf_token": token, "cost": ""})
         assert db.processes[0]["cost"] is None
 
-    def test_invalid_cost(self, client, db):
+    def test_missing_cost_field_does_not_clear_cost(self, client, db):
+        db.processes[0]["cost"] = 12.5
+        r = client.post(PREFIX + "/charges/10/cost", headers=AUTH, data={"csrf_token": csrf(client)})
+        assert r.status_code == 400
+        assert db.processes[0]["cost"] == 12.5
+
+    @pytest.mark.parametrize("value", ["abc", "-1", "NaN", "inf", "-Infinity", "1e999"])
+    def test_invalid_cost(self, client, db, value):
+        db.processes[0]["cost"] = 12.5
         r = client.post(PREFIX + "/charges/10/cost", headers=AUTH, follow_redirects=True,
-                        data={"csrf_token": csrf(client), "cost": "abc"})
-        assert "not a valid cost" in text(r) and db.processes[0]["cost"] is None
+                        data={"csrf_token": csrf(client), "cost": value})
+        assert "not a valid cost" in text(r) and db.processes[0]["cost"] == 12.5
 
     def test_unknown_charge(self, client):
         r = client.post(PREFIX + "/charges/999/cost", headers=AUTH,
