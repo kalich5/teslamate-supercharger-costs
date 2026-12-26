@@ -25,6 +25,7 @@ DEFAULT_LOCALE = "en"
 # To add one, see "Translations" in the README.
 LANGUAGES = {
     "cs": "Czech",
+    "de": "German",
     "en": "English",
 }
 
