@@ -62,10 +62,15 @@ class FakeCursor:
                         abs((cp["start"] - start).total_seconds()) < params[2]:
                     self._one = (cp["id"], cp["start"].replace(tzinfo=None), cp["cost"])
                     break
+        elif q.startswith("SELECT cost FROM charging_processes"):
+            self._one = next(((cp["cost"],) for cp in self.db.processes if cp["id"] == params[0]), None)
         elif q.startswith("UPDATE charging_processes"):
-            cost, cp_id = params
+            self.rowcount = 0
+            cost, cp_id, *overwrite = params
             for cp in self.db.processes:
                 if cp["id"] == cp_id:
+                    if "cost IS NULL" in q and cp["cost"] is not None and not overwrite[0]:
+                        continue
                     cp["cost"] = cost
                     self.rowcount = 1
         else:
@@ -200,6 +205,26 @@ class TestImport:
         assert stats["updated"] == 2
         assert {cp["id"]: cp["cost"] for cp in db.processes} == {10: 100, 20: 200}
         assert [r["status"] for r in stats["results"]] == ["updated", "updated"]
+
+    @pytest.mark.parametrize("overwrite", [False, True])
+    def test_cost_entered_between_lookup_and_update(self, monkeypatch, overwrite):
+        monkeypatch.setattr(importer, "OVERWRITE_EXISTING", overwrite)
+        db = FakeDB([process(10, 1, 1)])
+        execute = FakeCursor.execute
+
+        def concurrent_edit(cursor, query, params=None):
+            if query.startswith("UPDATE charging_processes"):
+                db.processes[0]["cost"] = 12.5
+            return execute(cursor, query, params)
+
+        monkeypatch.setattr(FakeCursor, "execute", concurrent_edit)
+        stats = importer.import_to_teslamate([session()], False, 30, conn=db)
+        assert stats["updated"] == int(overwrite)
+        assert stats["already_set"] == int(not overwrite)
+        assert db.processes[0]["cost"] == (250 if overwrite else 12.5)
+        if not overwrite:
+            assert stats["results"][0]["tm_cost"] == 12.5
+            assert stats["results"][0]["status"] == "already_set"
 
     def test_existing_cost_is_kept(self):
         db = FakeDB([process(10, 1, 1, cost=5)])
