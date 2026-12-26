@@ -35,6 +35,7 @@ def session(vin="VIN1", days_ago=1, total=250.0, currency="CZK", idle=0.0, **ext
 class FakeCursor:
     def __init__(self, db):
         self.db = db
+        self.connection = db
         self.rowcount = 0
         self._one = None
         self._all = []
@@ -58,7 +59,7 @@ class FakeCursor:
         elif "FROM charging_processes" in q and "LIMIT 1" in q:
             start, car_id = params[1], params[3]
             for cp in self.db.processes:
-                if (car_id is None or cp["car_id"] == car_id) and \
+                if cp["car_id"] == car_id and \
                         abs((cp["start"] - start).total_seconds()) < params[2]:
                     self._one = (cp["id"], cp["start"].replace(tzinfo=None), cp["cost"])
                     break
@@ -200,6 +201,33 @@ class TestImport:
         assert stats["updated"] == 2
         assert {cp["id"]: cp["cost"] for cp in db.processes} == {10: 100, 20: 200}
         assert [r["status"] for r in stats["results"]] == ["updated", "updated"]
+
+    @pytest.mark.parametrize("vin", [None, "", "VIN9"])
+    @pytest.mark.parametrize("dry_run", [True, False])
+    def test_skips_unmatched_vin(self, vin, dry_run):
+        db = FakeDB([process(10, 1, 1)], cars={1: "VIN1"})
+        charge = session(vin)
+        if vin is None:
+            del charge["vin"]
+        stats = importer.import_to_teslamate([charge], dry_run, 30, conn=db)
+        assert stats["not_found"] == 1
+        assert stats["results"][0]["status"] == "not_found"
+        assert db.processes[0]["cost"] is None
+        assert not any("FROM charging_processes" in sql for sql, _ in db.queries)
+
+    def test_car_lookup_failure_aborts_import(self, monkeypatch):
+        db = FakeDB([process(10, 1, 1)])
+        execute = FakeCursor.execute
+
+        def fail_car_lookup(cursor, query, params=None):
+            if "FROM cars" in query:
+                raise RuntimeError("cars unavailable")
+            return execute(cursor, query, params)
+
+        monkeypatch.setattr(FakeCursor, "execute", fail_car_lookup)
+        with pytest.raises(importer.ImporterError, match="cars unavailable"):
+            importer.import_to_teslamate([session()], False, 30, conn=db)
+        assert db.processes[0]["cost"] is None
 
     def test_existing_cost_is_kept(self):
         db = FakeDB([process(10, 1, 1, cost=5)])
