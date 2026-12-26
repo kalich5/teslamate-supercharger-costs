@@ -161,6 +161,22 @@ def test_import_matches_sessions_by_time_and_car(conn, data):
     assert costs(conn, data["ids"]) == {"a1": 250.0, "b1": 300.0, "a3": 99.0, "home": None}
 
 
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_excludes_home_and_unfinished_charges(conn, data, dry_run):
+    import importer
+    with conn.cursor() as cur:
+        cur.execute("UPDATE charging_processes SET end_date = NULL WHERE id = %s",
+                    (data["ids"]["a1"],))
+    sessions = [
+        tesla_session(VIN_A, data["base"], 250.0),
+        tesla_session(VIN_A, data["base"] + timedelta(hours=8), 100.0),
+    ]
+    stats = importer.import_to_teslamate(sessions, dry_run=dry_run, lookback_days=7, conn=conn)
+    assert stats["not_found"] == 2
+    stored = costs(conn, data["ids"])
+    assert stored["a1"] is None and stored["home"] is None
+
+
 def test_dry_run_writes_nothing(conn, data):
     import importer
     stats = importer.import_to_teslamate(tesla_sessions(data["base"]), dry_run=True,
