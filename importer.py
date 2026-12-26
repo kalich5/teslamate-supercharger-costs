@@ -1193,9 +1193,22 @@ def import_to_teslamate(sessions: list[dict], dry_run: bool, lookback_days: int,
 
             try:
                 cur.execute(
-                    "UPDATE charging_processes SET cost = %s WHERE id = %s",
-                    (cost_info["total"], tm_id),
+                    "UPDATE charging_processes SET cost = %s WHERE id = %s "
+                    "AND (cost IS NULL OR %s)",
+                    (cost_info["total"], tm_id, OVERWRITE_EXISTING),
                 )
+                if cur.rowcount == 0:
+                    # The cost may have changed since the initial lookup.
+                    cur.execute("SELECT cost FROM charging_processes WHERE id = %s", (tm_id,))
+                    current = cur.fetchone()
+                    if current is None or current[0] is None:
+                        stats["not_found"] += 1
+                        result["status"] = "not_found"
+                    else:
+                        log.info(f"  skipped    #{tm_id}  (cost set during import: {current[0]})")
+                        stats["already_set"] += 1
+                        result.update(status="already_set", tm_cost=float(current[0]))
+                    continue
                 # FIX: commit after each successful update so a later DB error
                 # cannot roll back costs that have already been written
                 conn.commit()
