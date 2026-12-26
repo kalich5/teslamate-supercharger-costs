@@ -1017,14 +1017,13 @@ def _detect_start_date_timezone(cur) -> str:
 
 
 def _load_car_ids(cur) -> dict[str, int]:
-    """Return {VIN: car_id} from TeslaMate's cars table (empty on failure)."""
+    """Return {VIN: car_id} from TeslaMate's cars table."""
     try:
         cur.execute("SELECT id, vin FROM cars WHERE vin IS NOT NULL")
         return {vin.upper(): car_id for car_id, vin in cur.fetchall()}
     except Exception as e:
-        log.warning(f"  Cannot read cars table ({e}) — matching without VIN filter")
         cur.connection.rollback()
-        return {}
+        raise ImporterError(f"Cannot read TeslaMate cars: {e}") from e
 
 
 def _session_result(session: dict, start_dt: datetime, location: str, cost_info: dict | None) -> dict:
@@ -1117,10 +1116,14 @@ def import_to_teslamate(sessions: list[dict], dry_run: bool, lookback_days: int,
                 result["status"] = "free"
                 continue
 
-            car_id = car_ids.get((session.get("vin") or "").upper())
-            if session.get("vin") and car_id is None and len(car_ids) > 1:
-                log.warning(f"  VIN {session['vin']} not found in TeslaMate cars table — "
-                            f"matching against all cars")
+            vin = (session.get("vin") or "").strip().upper()
+            car_id = car_ids.get(vin) if vin else None
+            if car_id is None:
+                reason = f"VIN {vin} not found in TeslaMate" if vin else "Missing VIN"
+                log.warning(f"  Skipping session at {start_dt}: {reason}")
+                stats["not_found"] += 1
+                result.update(status="not_found", message=reason)
+                continue
 
             # Find the closest matching record in TeslaMate.
             # start_date is cast using the detected timezone so that the
@@ -1134,12 +1137,12 @@ def import_to_teslamate(sessions: list[dict], dry_run: bool, lookback_days: int,
                     WHERE  ABS(EXTRACT(EPOCH FROM (
                                (start_date AT TIME ZONE %s) - %s::timestamptz
                            ))) < %s
-                      AND  (%s::int IS NULL OR car_id = %s::int)
+                      AND  car_id = %s
                     ORDER BY ABS(EXTRACT(EPOCH FROM (
                                (start_date AT TIME ZONE %s) - %s::timestamptz
                            )))
                     LIMIT 1
-                """, (db_tz, start_dt, TIME_TOLERANCE_S, car_id, car_id, db_tz, start_dt))
+                """, (db_tz, start_dt, TIME_TOLERANCE_S, car_id, db_tz, start_dt))
             except Exception as e:
                 log.error(f"DB error during lookup: {e}")
                 conn.rollback()
