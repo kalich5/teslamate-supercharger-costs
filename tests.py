@@ -192,6 +192,39 @@ def test_free_session_has_no_cost():
 # ── Matching & writing ───────────────────────────────────────────────────────
 
 class TestImport:
+    @pytest.mark.parametrize("rates", [{}, {"EUR": 1}, {"USD": 1.2}])
+    @pytest.mark.parametrize("dry_run", [True, False])
+    def test_missing_rate_skips_only_affected_session(self, monkeypatch, rates, dry_run):
+        monkeypatch.setattr(importer, "TARGET_CURRENCY", "EUR")
+        monkeypatch.setattr(importer, "_fx_rates", rates)
+        db = FakeDB([process(10, 1, 1), process(20, 2, 1)])
+        sessions = [session(currency="USD"), session("VIN2", currency="EUR")]
+        stats = importer.import_to_teslamate(sessions, dry_run, 30, conn=db)
+        skipped, valid = stats["results"]
+        assert stats["errors"] == 1 and skipped["status"] == "error"
+        assert "USD to EUR" in skipped["message"]
+        assert skipped["cost"]["original_total"] == 250
+        assert db.processes[0]["cost"] is None
+        assert valid["status"] == ("would_update" if dry_run else "updated")
+        assert db.processes[1]["cost"] == (None if dry_run else 250)
+
+    def test_failed_fetch_discards_cached_rates(self, monkeypatch):
+        monkeypatch.setattr(importer, "_fx_rates", {"EUR": 1, "USD": 1.2})
+        monkeypatch.setattr(importer, "_fx_date", "yesterday")
+
+        def unavailable(*args, **kwargs):
+            raise OSError("offline")
+
+        monkeypatch.setattr(importer.urllib.request, "urlopen", unavailable)
+        importer.load_ecb_rates()
+        assert importer._fx_rates == {}
+
+    def test_conversion_with_available_rates(self, monkeypatch):
+        monkeypatch.setattr(importer, "TARGET_CURRENCY", "EUR")
+        monkeypatch.setattr(importer, "_fx_rates", {"EUR": 1, "USD": 1.25})
+        assert importer.convert_currency(100, "USD") == (80, "EUR")
+
+
     def test_writes_cost_to_matching_car_only(self):
         # Two cars charged at the same time: each cost goes to its own car.
         db = FakeDB([process(10, 1, 1), process(20, 2, 1)])

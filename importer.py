@@ -16,6 +16,7 @@ See .env.example for all available options.
 import argparse
 import json
 import logging
+import math
 import os
 import sys
 import time
@@ -287,6 +288,8 @@ def load_ecb_rates() -> None:
     EUR itself is always 1.0. CHF, CZK, GBP etc. are all included.
     """
     global _fx_rates, _fx_date
+    _fx_rates = {}
+    _fx_date = ""
 
     log.info("Fetching exchange rates from European Central Bank...")
     try:
@@ -294,7 +297,6 @@ def load_ecb_rates() -> None:
             xml_data = resp.read()
     except Exception as e:
         log.error(f"Failed to fetch ECB rates: {e}")
-        log.error("Costs will be stored in their original currency (no conversion).")
         return
 
     try:
@@ -305,11 +307,13 @@ def load_ecb_rates() -> None:
         if cube_time is not None:
             _fx_date = cube_time.attrib.get("time", "")
 
-        _fx_rates["EUR"] = 1.0  # base currency
+        rates = {"EUR": 1.0}  # base currency
         for cube in root.findall(".//ecb:Cube[@currency]", ns):
             currency = cube.attrib["currency"]
             rate     = float(cube.attrib["rate"])
-            _fx_rates[currency] = rate
+            if math.isfinite(rate) and rate > 0:
+                rates[currency] = rate
+        _fx_rates = rates
 
     except Exception as e:
         log.error(f"Failed to parse ECB rates: {e}")
@@ -321,10 +325,10 @@ def load_ecb_rates() -> None:
                  f"(1 EUR = {_fx_rates[TARGET_CURRENCY]} {TARGET_CURRENCY})")
     elif TARGET_CURRENCY:
         log.warning(f"  Target currency '{TARGET_CURRENCY}' not found in ECB rates! "
-                    f"No conversion will be applied.")
+                    f"Sessions requiring conversion will be skipped.")
 
 
-def convert_currency(amount: float, from_currency: str) -> tuple[float, str]:
+def convert_currency(amount: float, from_currency: str) -> tuple[float | None, str]:
     """
     Convert amount from from_currency to TARGET_CURRENCY.
 
@@ -333,7 +337,7 @@ def convert_currency(amount: float, from_currency: str) -> tuple[float, str]:
       result        = amount_in_EUR * rate[TARGET_CURRENCY]
 
     Returns (converted_amount, TARGET_CURRENCY).
-    If conversion is not possible, returns the original amount and currency.
+    If a required rate is missing, returns None and the target currency.
     """
     if not TARGET_CURRENCY:
         return amount, from_currency
@@ -341,15 +345,8 @@ def convert_currency(amount: float, from_currency: str) -> tuple[float, str]:
     if from_currency == TARGET_CURRENCY:
         return round(amount, 4), TARGET_CURRENCY
 
-    if not _fx_rates:
-        return amount, from_currency
-
-    if from_currency not in _fx_rates:
-        log.warning(f"  Currency '{from_currency}' not in ECB rates — skipping conversion")
-        return amount, from_currency
-
-    if TARGET_CURRENCY not in _fx_rates:
-        return amount, from_currency
+    if from_currency not in _fx_rates or TARGET_CURRENCY not in _fx_rates:
+        return None, TARGET_CURRENCY
 
     amount_in_eur = amount / _fx_rates[from_currency]
     converted     = amount_in_eur * _fx_rates[TARGET_CURRENCY]
@@ -922,7 +919,7 @@ def extract_cost(session: dict) -> dict | None:
         "original_currency": original_currency,
         "total":             converted_total,
         "currency":          final_currency,
-        "converted":         final_currency != original_currency,
+        "converted":         converted_total is not None and final_currency != original_currency,
         "kwh":               _extract_kwh(fees),
         "rate":              _extract_rate(fees),
     }
@@ -1115,6 +1112,14 @@ def import_to_teslamate(sessions: list[dict], dry_run: bool, lookback_days: int,
                 log.debug(f"  free/zero  {start_dt:%Y-%m-%d %H:%M}  {location}")
                 stats["no_cost"] += 1
                 result["status"] = "free"
+                continue
+
+            if cost_info["total"] is None:
+                message = (f"Missing ECB exchange rate for {cost_info['original_currency']} "
+                           f"to {TARGET_CURRENCY}. Session skipped.")
+                log.error(f"  {start_dt}: {message}")
+                stats["errors"] += 1
+                result.update(status="error", message=message)
                 continue
 
             car_id = car_ids.get((session.get("vin") or "").upper())
