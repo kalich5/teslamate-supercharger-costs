@@ -51,14 +51,6 @@ PUBLIC_KEY_PATH = "/.well-known/appspecific/com.tesla.3p.public-key.pem"
 _CONTENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _VIN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 
-# Supercharger sessions in TeslaMate: DC charges reported by the car as Tesla.
-_SUPERCHARGER = """
-    EXISTS (SELECT 1 FROM charges ch
-            WHERE ch.charging_process_id = cp.id
-              AND ch.fast_charger_present
-              AND (ch.fast_charger_brand ILIKE 'tesla%%' OR ch.fast_charger_type ILIKE '%%supercharger%%'))
-"""
-
 CHARGES_QUERY = f"""
 SELECT cp.id, c.name, c.vin, cp.start_date, cp.end_date,
        cp.charge_energy_added, cp.cost,
@@ -67,7 +59,7 @@ FROM charging_processes cp
 JOIN cars c ON c.id = cp.car_id
 LEFT JOIN geofences g ON g.id = cp.geofence_id
 LEFT JOIN addresses a ON a.id = cp.address_id
-WHERE cp.end_date IS NOT NULL AND {_SUPERCHARGER}
+WHERE {importer.COMPLETED_SUPERCHARGER}
   AND (%s = FALSE OR cp.cost IS NULL)
 ORDER BY cp.start_date DESC
 LIMIT %s
@@ -75,7 +67,7 @@ LIMIT %s
 
 MISSING_QUERY = f"""
 SELECT COUNT(*) FROM charging_processes cp
-WHERE cp.end_date IS NOT NULL AND cp.cost IS NULL AND {_SUPERCHARGER}
+WHERE {importer.COMPLETED_SUPERCHARGER} AND cp.cost IS NULL
 """
 
 CARS_QUERY = "SELECT vin FROM cars WHERE vin IS NOT NULL"

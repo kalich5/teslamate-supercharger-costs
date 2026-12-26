@@ -944,6 +944,15 @@ def _extract_rate(fees: list[dict]) -> float:
 
 # ── Database ──────────────────────────────────────────────────────────────────
 
+# Supercharger sessions in TeslaMate: DC charges reported by the car as Tesla.
+COMPLETED_SUPERCHARGER = """
+    cp.end_date IS NOT NULL AND
+    EXISTS (SELECT 1 FROM charges ch
+            WHERE ch.charging_process_id = cp.id
+              AND ch.fast_charger_present
+              AND (ch.fast_charger_brand ILIKE 'tesla%%' OR ch.fast_charger_type ILIKE '%%supercharger%%'))
+"""
+
 def _get_db_connection():
     return psycopg2.connect(
         host=DB_HOST,
@@ -1128,10 +1137,11 @@ def import_to_teslamate(sessions: list[dict], dry_run: bool, lookback_days: int,
             # regardless of whether the column is timestamptz or plain timestamp,
             # and regardless of the DB server's locale/timezone setting.
             try:
-                cur.execute("""
-                    SELECT id, start_date, cost
-                    FROM   charging_processes
-                    WHERE  ABS(EXTRACT(EPOCH FROM (
+                cur.execute(f"""
+                    SELECT cp.id, cp.start_date, cp.cost
+                    FROM   charging_processes cp
+                    WHERE  {COMPLETED_SUPERCHARGER}
+                      AND  ABS(EXTRACT(EPOCH FROM (
                                (start_date AT TIME ZONE %s) - %s::timestamptz
                            ))) < %s
                       AND  (%s::int IS NULL OR car_id = %s::int)
